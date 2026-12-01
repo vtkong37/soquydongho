@@ -1,43 +1,64 @@
 # SoQuyDongHo
 
-**Sổ quỹ dòng họ** – nền tảng quản lý thu, chi và công khai tài chính nội bộ cho các dòng họ Việt Nam.
+**Sổ Quỹ Dòng Họ** – ứng dụng quản lý thu chi minh bạch cho các dòng họ Việt Nam.
 
-## Tầm nhìn phiên bản 1
-Mỗi dòng họ tự đăng ký, tự quản trị và sở hữu dữ liệu độc lập. Một người có thể tham gia nhiều dòng họ. Thành viên được xem sổ thu–chi trong phạm vi dòng họ theo phân quyền.
+## MVP đã dựng
+- Đăng nhập email bằng magic link/OTP qua Supabase Auth.
+- Tạo dòng họ đầu tiên và chọn dòng họ đang quản lý.
+- Khởi tạo quỹ chung, ví tiền mặt và danh mục thu/chi mặc định.
+- Ghi nhận giao dịch thu/chi đã xác nhận.
+- Xem tổng quan và sổ giao dịch.
+- Responsive, có PWA manifest.
 
-## Phạm vi v1
-- Đăng ký/đăng nhập và tạo dòng họ.
-- Mời thành viên, phân quyền, quản lý chi họ và hộ gia đình.
-- Quản lý quỹ, tài khoản tiền mặt/ngân hàng.
-- Ghi nhận thu, chi, chứng từ và quy trình duyệt chi.
-- Sổ giao dịch, báo cáo, xuất Excel/PDF.
-- Nhật ký kiểm toán, điều chỉnh bằng bút toán đảo.
-- Ứng dụng web responsive/PWA cho iPhone, Android và máy tính.
+## Công nghệ
+- Next.js 15 App Router + React 19 + TypeScript.
+- Supabase Auth + PostgreSQL + Row Level Security.
+- Tailwind CSS + lucide-react.
 
-## Nguyên tắc tài chính
-1. Tiền lưu bằng số nguyên VND (`BIGINT`), không dùng số thực.
-2. Chỉ giao dịch `CONFIRMED` mới ảnh hưởng số dư.
-3. Không xóa/sửa âm thầm giao dịch đã xác nhận; sửa sai bằng bút toán đảo và giao dịch thay thế.
-4. Chuyển tiền giữa quỹ/tài khoản là chuyển nội bộ, không tính là thu hoặc chi của toàn dòng họ.
-5. Mọi truy vấn dữ liệu nghiệp vụ phải giới hạn theo `clan_id`.
-6. Dữ liệu tài chính chỉ công khai cho thành viên được xác thực trong dòng họ, không lập chỉ mục công khai trên Internet.
+## Chạy local
+1. Cài Node.js 20 LTS hoặc mới hơn.
+2. Tạo project Supabase tại https://supabase.com.
+3. Trong Supabase SQL Editor, chạy lần lượt:
+   - `database/migrations/001_initial_schema.sql`
+   - `database/migrations/002_mvp_rls_and_defaults.sql`
+4. Bật Email provider trong Supabase Authentication; cấu hình Site URL và Redirect URL là địa chỉ local/deployment, ví dụ `http://localhost:3000/auth/callback`.
+5. Sao chép `.env.example` thành `.env.local`, điền Project URL và anon/publishable key từ Supabase.
+6. Cài và chạy:
 
-## Cấu trúc
+```bash
+npm install
+npm run dev
+```
+
+Mở http://localhost:3000.
+
+## Biến môi trường
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase Project URL.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon/publishable key.
+
+Không đưa service-role key vào biến `NEXT_PUBLIC_*`, không commit file `.env.local`.
+
+## Các bước triển khai
+- Kết nối repository với Vercel hoặc nền tảng Node.js tương thích.
+- Khai báo hai biến môi trường Supabase trong phần Environment Variables.
+- Cấu hình URL callback trong Supabase Auth.
+- Chạy migrations trên project Supabase production sau khi kiểm tra.
+- Thực hiện test phân tách tenant và kiểm thử giao dịch trước khi nhập dữ liệu thật.
+
+## Giới hạn MVP hiện tại – cần hoàn thiện trước production
+- Giao dịch MVP được xác nhận ngay khi lưu; chưa có quy trình duyệt chi.
+- Chưa có chứng từ đính kèm, chuyển quỹ, bàn giao, xuất Excel/PDF.
+- Chưa có RPC/trigger posting nguyên tử và kiểm tra số dư khi nhiều người ghi đồng thời.
+- Chưa có đầy đủ luồng mời thành viên và quản lý vai trò.
+- Dashboard hiện chỉ tổng hợp một nhóm giao dịch gần nhất; không dùng thay báo cáo sổ cái chính thức.
+- RLS migration là nền tảng ban đầu, cần rà soát bảo mật, test mọi policy và bổ sung audit bất biến trước khi dùng tiền thật.
+
+## Tài liệu
 - `docs/SPEC.md`: yêu cầu sản phẩm.
 - `docs/DATABASE.md`: mô hình dữ liệu.
 - `docs/BUSINESS_RULES.md`: quy tắc nghiệp vụ.
-- `docs/UI_UX.md`: cấu trúc màn hình và luồng thao tác.
-- `docs/TEST_CASES.md`: kịch bản kiểm thử.
-- `database/migrations/001_initial_schema.sql`: lược đồ PostgreSQL khởi đầu.
+- `docs/UI_UX.md`: thiết kế giao diện.
+- `docs/TEST_CASES.md`: kiểm thử.
+- `database/migrations/`: schema và chính sách truy cập.
 
-## Công nghệ đề xuất
-- Frontend: Next.js + TypeScript.
-- Backend: Next.js API hoặc NestJS (chốt một phương án trước khi triển khai).
-- Database: PostgreSQL.
-- Authentication: email/điện thoại + OTP; hỗ trợ liên kết tài khoản.
-- File chứng từ: object storage riêng tư, URL ký có thời hạn.
-- PWA: cài trên màn hình chính, responsive.
-- Triển khai: Docker, CI, môi trường staging và production.
-
-## Trạng thái
-Đây là bộ tài liệu đặc tả nền tảng ban đầu, chưa phải ứng dụng đã triển khai. Cần review nghiệp vụ, bảo mật và pháp lý trước khi vận hành dữ liệu tài chính thật.
+**Trạng thái:** MVP scaffold trong nhánh `feature/mvp-app`; chưa cấu hình Supabase và chưa triển khai public.
