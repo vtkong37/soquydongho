@@ -1,0 +1,10 @@
+{
+  "name": "Sổ Quỹ Dòng Họ",
+  "short_name": "Sổ Quỹ",
+  "description": "Quản lý thu chi minh bạch cho dòng họ",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f7f7f2",
+  "theme_color": "#244c3b",
+  "lang": "vi"
+}
